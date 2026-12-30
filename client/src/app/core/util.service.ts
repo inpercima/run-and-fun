@@ -1,6 +1,7 @@
-import { DatePipe } from '@angular/common';
 import { Injectable } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
+
+import type { Moment } from 'moment';
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +13,6 @@ export class UtilService {
   readonly MIN_DATE = 'minDate';
   readonly MAX_DATE = 'maxDate';
   readonly TYPE = 'type';
-
-  datePipe = new DatePipe('en-US');
 
   constructor(private formBuilder: FormBuilder) { }
 
@@ -37,16 +36,18 @@ export class UtilService {
       }
     });
 
-    if (params['year']) {
-      if (params['minDate']) {
-        params['minDate'] = `${params['year']}-${this.datePipe.transform(params['minDate'], 'MM-dd')}`;
-      } else {
-        params['minDate'] = `${params['year']}-01-01`;
+    const year = params['year'];
+    const minDate: Moment | undefined = params[this.MIN_DATE];
+    const maxDate: Moment | undefined = params[this.MAX_DATE];
+    if (year) {
+      params[this.MIN_DATE] = `${year}-${minDate ? minDate.format('MM-DD') : '01-01'}`;
+      params[this.MAX_DATE] = `${year}-${maxDate ? maxDate.format('MM-DD') : '12-31'}`;
+    } else {
+      if (minDate) {
+        params[this.MIN_DATE] = minDate.format('YYYY-MM-DD');
       }
-      if (params['maxDate']) {
-        params['maxDate'] = `${params['year']}-${this.datePipe.transform(params['minDate'], 'MM-dd')}`;
-      } else {
-        params['maxDate'] = `${params['year']}-12-31`;
+      if (maxDate) {
+        params[this.MAX_DATE] = maxDate.format('YYYY-MM-DD');
       }
     }
 
